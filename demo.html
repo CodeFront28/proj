@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Демо чат-бота поликлиники</title>
+<style>
+  :root{
+    --bg:#f6f6f6;
+    --phone:#ffffff;
+    --line:#d8d8d8;
+    --text:#111;
+    --muted:#777;
+    --dark:#575757;
+    --dark2:#3f3f3f;
+    --soft:#f2f2f2;
+    --bubble:#f3f3f3;
+    --shadow:0 18px 55px rgba(0,0,0,.10);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:#fbfbfb;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+  .phone{
+    width:min(430px,100%);
+    height:min(840px,calc(100vh - 36px));
+    min-height:690px;
+    background:var(--phone);
+    border:1px solid #ddd;
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .status{
+    height:34px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    font-weight:700;
+    font-size:13px;
+  }
+  .icons{font-size:12px;letter-spacing:1px}
+  .top{
+    height:58px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:0 18px;
+    border-bottom:1px solid #eee;
+  }
+  .back,.close,.dots{
+    border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;padding:3px;color:#111;
+  }
+  .close{margin-left:auto;font-size:26px}
+  .dots{margin-left:auto;font-size:24px;transform:rotate(90deg)}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;background:#777;color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:28px;line-height:1;
+  }
+  .titlebox{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .online{font-size:11px;color:#666;display:flex;align-items:center;gap:5px}
+  .dot{width:6px;height:6px;border-radius:50%;background:#777;display:inline-block}
+  .screen-title{font-weight:700;font-size:14px;position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+  .content{
+    flex:1;
+    overflow:auto;
+    padding:18px 16px 10px;
+    background:#fff;
+  }
+  .content::-webkit-scrollbar{width:0}
+  .bubble{
+    background:var(--bubble);
+    border-radius:14px;
+    padding:14px;
+    font-size:14px;
+    line-height:1.45;
+    max-width:86%;
+    margin:0 0 12px;
+    position:relative;
+  }
+  .bubble .time{display:block;text-align:right;color:#666;font-size:10px;margin-top:4px}
+  .userbubble{margin-left:auto;background:#575757;color:#fff}
+  .btn{
+    width:100%;
+    min-height:58px;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:10px;
+    margin:9px 0;
+    padding:0 14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    text-align:left;
+    transition:.12s ease;
+  }
+  .btn:active{transform:scale(.985);background:#f4f4f4}
+  .btn .ico{font-size:22px;width:28px;text-align:center;color:#444}
+  .btn .arr{margin-left:auto;color:#555;font-size:22px}
+  .btn.dark{justify-content:center;background:linear-gradient(#707070,#4d4d4d);color:#fff;border-color:#595959;text-align:center;box-shadow:inset 0 1px rgba(255,255,255,.25)}
+  .btn.dark:active{background:#444}
+  .btn.small{min-height:46px;font-size:14px;justify-content:center;text-align:center;margin:6px 0}
+  .btn.ghost{background:#fafafa}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.grid .btn{margin:0}
+  .chips{display:flex;gap:8px;overflow:auto;padding:2px 0 10px}.chip{min-width:62px;border:1px solid #ddd;border-radius:10px;padding:9px 10px;text-align:center;background:#fff;font-size:13px;cursor:pointer}.chip.active{background:#5b5b5b;color:#fff;border-color:#5b5b5b}.chip span{display:block;color:inherit;font-size:11px;opacity:.85}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 14px}.slot{height:46px;border:1px solid #ddd;border-radius:9px;background:#fff;font-size:14px;cursor:pointer}.slot.active{background:#5b5b5b;color:#fff;border-color:#5b5b5b}.slot:disabled{opacity:.35;background:#eee;color:#aaa}
+  .card{border:1px solid #ddd;border-radius:12px;background:#fff;padding:14px;margin:12px 0}.doc{display:flex;gap:12px;align-items:center}.photo{width:52px;height:52px;border-radius:50%;background:#e5e5e5}.name{font-weight:800;font-size:14px}.sub{font-size:13px;color:#555;margin-top:3px}.note{font-size:12px;color:#666;margin:10px 0 0;display:flex;gap:7px;align-items:center}.select,.textarea{width:100%;border:1px solid #ccc;border-radius:9px;background:#fff;padding:14px;font-size:14px;margin:8px 0 12px}.textarea{height:130px;resize:none;font-family:inherit}.checks{display:grid;gap:10px;margin:10px 0 14px}.check{display:flex;align-items:center;gap:10px;font-size:14px}.check input{width:19px;height:19px;accent-color:#555}.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #bbb;border-radius:8px;overflow:hidden;margin:0 0 14px}.tab{height:42px;border:0;background:#fff;font-weight:700;cursor:pointer}.tab.active{background:#5b5b5b;color:#fff}.appt{border:1px solid #ddd;border-radius:12px;padding:12px;margin:12px 0}.appt-top{display:grid;grid-template-columns:56px 1fr;gap:12px}.date{width:56px;height:60px;border-radius:10px;background:#f2f2f2;display:grid;place-items:center;font-weight:800}.date small{display:block;font-weight:600}.timebig{font-size:24px;font-weight:800;margin-bottom:2px}.rem{border-top:1px solid #eee;border-bottom:1px solid #eee;margin:12px 0;padding:10px 0;color:#666;font-size:13px;display:flex;justify-content:space-between}.footer{height:62px;border-top:1px solid #eee;background:#fff;display:flex;align-items:center;gap:9px;padding:9px 13px}.attach,.send{border:1px solid #ddd;background:#fff;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer}.input{flex:1;height:40px;border:1px solid #e2e2e2;border-radius:20px;padding:0 14px;color:#777;background:#fafafa}.bottomnav{height:58px;border-top:1px solid #eee;display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff}.navitem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#555;cursor:pointer}.navitem b{font-size:20px;font-weight:500}.empty{text-align:center;color:#777;padding:35px 10px}.toast{position:absolute;left:18px;right:18px;bottom:132px;background:#333;color:#fff;border-radius:12px;padding:12px 14px;font-size:13px;opacity:0;transform:translateY(12px);transition:.18s ease;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+  @media (max-height:760px){.phone{height:calc(100vh - 20px);min-height:0}.bottomnav{display:none}.content{padding-top:12px}.btn{min-height:52px}.footer{height:56px}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>9:41</span><span class="icons">▮▮▮  Wi‑Fi  ▰</span></div>
+  <div class="top" id="topbar"></div>
+  <main class="content" id="app"></main>
+  <div class="toast" id="toast"></div>
+  <div class="footer">
+    <button class="attach">⌕</button>
+    <input class="input" id="msg" placeholder="Напишите сообщение..." />
+    <button class="send" onclick="sendText()">➤</button>
+  </div>
+  <div class="bottomnav">
+    <div class="navitem" onclick="home()"><b>⌂</b><span>Главная</span></div>
+    <div class="navitem" onclick="profile()"><b>♙</b><span>Профиль</span></div>
+    <div class="navitem" onclick="info()"><b>ⓘ</b><span>Информация</span></div>
+  </div>
+</div>
+<script>
+const app=document.getElementById('app'), topbar=document.getElementById('topbar');
+const state={specialty:'Терапевт', doctor:'Иванова Е. С.', date:'Вт 21.05', time:'11:00', complaint:'', symptoms:[]};
+const doctors={
+  'Терапевт':['Иванова Е. С.','Смирнов П. А.','Кузнецова М. И.'],
+  'Офтальмолог':['Петрова А. В.','Орлова Н. С.','Громов Д. И.'],
+  'Кардиолог':['Соколова И. П.','Морозов В. А.','Беляева Т. К.'],
+  'Эндокринолог':['Захарова О. М.','Фролов К. А.','Лебедева С. Н.']
+};
+function T(){return '<span class="time">09:41</span>'}
+function setTop(title,back=false){
+  topbar.innerHTML = back ? `<button class="back" onclick="home()">‹</button><div class="screen-title">${title}</div><button class="close" onclick="home()">×</button>` : `<div class="avatar">✚</div><div class="titlebox"><div class="title">Чат-бот поликлиники</div><div class="online"><span class="dot"></span>онлайн</div></div><button class="dots">⋮</button>`;
+}
+function toast(t){const x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1900)}
+function home(){setTop('',false); app.innerHTML=`
+  <div class="bubble">Здравствуйте!<br>Я цифровой помощник поликлиники. Чем я могу вам помочь?${T()}</div>
+  <button class="btn" onclick="record()"><span class="ico">▣</span>Записаться на прием<span class="arr">›</span></button>
+  <button class="btn" onclick="moveRecord()"><span class="ico">◷</span>Перенести запись<span class="arr">›</span></button>
+  <button class="btn" onclick="cancelRecord()"><span class="ico">⊗</span>Отменить запись<span class="arr">›</span></button>
+  <button class="btn" onclick="complaints()"><span class="ico">☷</span>Передать жалобы врачу<span class="arr">›</span></button>
+  <button class="btn" onclick="myRecords()"><span class="ico">♢</span>Мои записи и напоминания<span class="arr">›</span></button>
+  <button class="btn" onclick="operator()"><span class="ico">♙</span>Связаться с оператором<span class="arr">›</span></button>`;}
+function record(){setTop('Запись на прием',true);app.innerHTML=`
+  <div class="bubble">К какому специалисту вы хотите записаться?${T()}</div>
+  <select class="select" onchange="state.specialty=this.value; renderDoctors()"><option>Терапевт</option><option>Офтальмолог</option><option>Кардиолог</option><option>Эндокринолог</option></select>
+  <div class="bubble">Выберите удобную дату и время${T()}</div>
+  <div class="chips" id="dates"></div><div class="slots" id="slots"></div><div id="doctorBox"></div>
+  <button class="btn dark" onclick="confirmRecord()">Подтвердить запись</button>
+  <div class="note">ⓘ Запись доступна по полису ОМС</div>`; renderDates(); renderSlots(); renderDoctors();}
+function renderDates(){const dates=['Пн|20.05','Вт|21.05','Ср|22.05','Чт|23.05','Пт|24.05'];document.getElementById('dates').innerHTML=dates.map(d=>{let [a,b]=d.split('|'),v=a+' '+b;return `<button class="chip ${state.date==v?'active':''}" onclick="state.date='${v}';renderDates()">${a}<span>${b}</span></button>`}).join('')}
+function renderSlots(){const slots=['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00'];document.getElementById('slots').innerHTML=slots.map(s=>`<button class="slot ${state.time==s?'active':''}" onclick="state.time='${s}';renderSlots()">${s}</button>`).join('')}
+function renderDoctors(){let list=doctors[state.specialty]; state.doctor=list.includes(state.doctor)?state.doctor:list[0]; document.getElementById('doctorBox').innerHTML=`<div class="card"><div class="doc"><div class="photo"></div><div><div class="name">${state.doctor}</div><div class="sub">${state.specialty}<br>Кабинет ${state.specialty=='Терапевт'?'305':state.specialty=='Офтальмолог'?'210':'418'}</div></div></div><div class="grid">${list.map(n=>`<button class="btn small ${state.doctor==n?'dark':''}" onclick="state.doctor='${n}';renderDoctors()">${n}</button>`).join('')}</div></div>`}
+function confirmRecord(){setTop('Запись создана',true);app.innerHTML=`<div class="bubble">Готово! Вы записаны на прием.${T()}</div><div class="appt"><div class="appt-top"><div class="date">${state.date.split(' ')[1].split('.')[0]}<small>${state.date.split(' ')[1].split('.')[1]}</small></div><div><div class="timebig">${state.time}</div><div class="name">${state.specialty}</div><div class="sub">${state.doctor}<br>Кабинет ${state.specialty=='Терапевт'?'305':'418'}</div></div></div><div class="rem">♢ Напоминание за 2 часа <span>›</span></div></div><button class="btn" onclick="complaints()"><span class="ico">☷</span>Передать жалобы врачу<span class="arr">›</span></button><button class="btn" onclick="myRecords()"><span class="ico">♢</span>Мои записи<span class="arr">›</span></button>`}
+function complaints(){setTop('Жалобы перед приемом',true);app.innerHTML=`
+ <div class="bubble">Чтобы врач лучше подготовился к приему, пожалуйста, опишите ваши жалобы.${T()}</div>
+ <textarea class="textarea" id="compText" maxlength="1000" placeholder="Опишите, что вас беспокоит">${state.complaint||''}</textarea>
+ <div class="sub" style="font-weight:700;margin:8px 0">Дополнительно (необязательно)</div>
+ <div class="checks">${['Температура','Кашель','Боль','Слабость','Одышка','Другое'].map(s=>`<label class="check"><input type="checkbox" value="${s}" ${state.symptoms.includes(s)?'checked':''}>${s}</label>`).join('')}</div>
+ <button class="btn"><span class="ico">⌕</span>Прикрепить файлы<span class="arr">›</span></button>
+ <button class="btn dark" onclick="sendComplaints()">Отправить врачу</button>`}
+function sendComplaints(){state.complaint=document.getElementById('compText').value;state.symptoms=[...document.querySelectorAll('.check input:checked')].map(x=>x.value);setTop('Жалобы отправлены',true);app.innerHTML=`<div class="bubble">Жалобы переданы врачу. Он увидит их перед приемом.${T()}</div><div class="card"><div class="name">Кратко</div><div class="sub">${state.complaint||'Описание не заполнено'}<br>${state.symptoms.length?'Симптомы: '+state.symptoms.join(', '):'Дополнительные симптомы не выбраны'}</div></div><button class="btn" onclick="record()"><span class="ico">▣</span>Записаться еще<span class="arr">›</span></button><button class="btn" onclick="myRecords()"><span class="ico">♢</span>Открыть мои записи<span class="arr">›</span></button>`}
+function myRecords(tab='up'){setTop('Мои записи',true);app.innerHTML=`<div class="tabs"><button class="tab ${tab=='up'?'active':''}" onclick="myRecords('up')">Предстоящие</button><button class="tab ${tab=='past'?'active':''}" onclick="myRecords('past')">Прошедшие</button></div><div id="records"></div>`; const r=document.getElementById('records'); if(tab=='past'){r.innerHTML='<div class="empty">Прошедших записей пока нет</div><button class="btn dark" onclick="record()">Записаться на прием</button>'; return;} r.innerHTML=`${appt('21','Май','11:00','Терапевт','Иванова Е. С.','за 2 часа')}${appt('05','Июнь','09:30','Офтальмолог','Петрова А. В.','за 1 день')}<button class="btn dark" onclick="record()">Записаться на прием</button>`}
+function appt(d,m,t,s,doc,rem){return `<div class="appt"><div class="appt-top"><div class="date">${d}<small>${m}</small></div><div><div class="timebig">${t}</div><div class="name">${s}</div><div class="sub">${doc}<br>Кабинет ${s=='Терапевт'?'305':'210'}</div></div></div><div class="rem">♢ Напоминание ${rem}<span>›</span></div><div class="grid"><button class="btn small" onclick="moveRecord()">Перенести</button><button class="btn small" onclick="cancelRecord()">Отменить</button></div></div>`}
+function moveRecord(){setTop('Перенести запись',true);app.innerHTML=`<div class="bubble">Выберите запись, которую хотите перенести.${T()}</div><button class="btn" onclick="record()"><span class="ico">21</span>Терапевт, 21 мая в 11:00<span class="arr">›</span></button><button class="btn" onclick="record()"><span class="ico">05</span>Офтальмолог, 5 июня в 09:30<span class="arr">›</span></button><div class="bubble">После выбора откроется экран с новыми датами и временем.${T()}</div>`}
+function cancelRecord(){setTop('Отменить запись',true);app.innerHTML=`<div class="bubble">Какую запись отменить?${T()}</div><button class="btn" onclick="toast('Запись к терапевту отменена');myRecords()"><span class="ico">21</span>Терапевт, 21 мая в 11:00<span class="arr">›</span></button><button class="btn" onclick="toast('Запись к офтальмологу отменена');myRecords()"><span class="ico">05</span>Офтальмолог, 5 июня в 09:30<span class="arr">›</span></button><button class="btn ghost" onclick="home()"><span class="ico">×</span>Не отменять</button>`}
+function operator(){setTop('Оператор',true);app.innerHTML=`<div class="bubble">Опишите вопрос. Оператор подключится, если бот не сможет решить задачу автоматически.${T()}</div><button class="btn" onclick="toast('Заявка передана оператору')"><span class="ico">☏</span>Нужна помощь с записью<span class="arr">›</span></button><button class="btn" onclick="toast('Оператор получит историю диалога')"><span class="ico">!</span>Сложный вопрос по направлению<span class="arr">›</span></button><button class="btn" onclick="toast('Оператор свяжется с вами')"><span class="ico">♙</span>Связаться с регистратурой<span class="arr">›</span></button>`}
+function profile(){setTop('Профиль',true);app.innerHTML=`<div class="bubble">Профиль пациента${T()}</div><div class="card"><div class="name">Алексей</div><div class="sub">Полис ОМС: •••• 2481<br>Телефон: привязан<br>Уведомления: включены</div></div><button class="btn"><span class="ico">＋</span>Добавить родственника<span class="arr">›</span></button><button class="btn"><span class="ico">♢</span>Настроить напоминания<span class="arr">›</span></button>`}
+function info(){setTop('Информация',true);app.innerHTML=`<button class="btn" onclick="toast('Пн–Пт: 08:00–20:00, Сб: 09:00–15:00')"><span class="ico">◷</span>Режим работы<span class="arr">›</span></button><button class="btn" onclick="toast('При острой угрозе жизни звоните 112')"><span class="ico">!</span>Экстренная помощь<span class="arr">›</span></button><button class="btn" onclick="toast('Данные обрабатываются по согласию пациента')"><span class="ico">ⓘ</span>Персональные данные<span class="arr">›</span></button>`}
+function sendText(){const m=document.getElementById('msg'); if(!m.value.trim())return; app.insertAdjacentHTML('beforeend',`<div class="bubble userbubble">${m.value}<span class="time">09:41</span></div><div class="bubble">Я понял запрос. Выберите действие на экране или нажмите «Связаться с оператором».${T()}</div>`); m.value=''; app.scrollTop=app.scrollHeight}
+home();
+</script>
+</body>
+</html>
